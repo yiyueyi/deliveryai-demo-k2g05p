@@ -1,10 +1,10 @@
 import { useEffect } from 'react'
 import type { ViewName } from '@/types'
 
-// 主流程视图与 URL hash 的一一映射：home → welcome → menu → order → checkout。
+// 首版点餐主流程视图与 URL hash 的一一映射：home → welcome → menu → order。
 // 用 hash 路由（而非 History 路由）以兼容 Vite base './' 与 GitHub Pages 子路径部署：
 // hash 不会发往服务器，静态托管只需返回 index.html，dist 直接 file:// 打开也能路由。
-const VIEWS: ViewName[] = ['home', 'welcome', 'menu', 'order', 'checkout']
+const VIEWS: ViewName[] = ['home', 'welcome', 'menu', 'order']
 
 export const viewToHash = (view: ViewName) => `#/${view}`
 
@@ -28,7 +28,7 @@ interface UseViewRouteOptions {
 
 /**
  * 保持当前视图与 URL hash 双向同步：
- * - 视图变化时写入 `#/<view>`，使 home/welcome/menu/order/checkout 拥有各自的地址并生成历史记录。
+ * - 视图变化时写入 `#/<view>`，使 home/welcome/menu/order 拥有各自的地址并生成历史记录。
  * - 监听 `hashchange`，响应浏览器前进/后退与手动改地址；非法或不可达的地址会被纠正。
  */
 export function useViewRoute(view: ViewName, { onNavigate, canView }: UseViewRouteOptions) {

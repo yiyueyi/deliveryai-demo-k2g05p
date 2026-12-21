@@ -42,13 +42,14 @@ export function WelcomeView({ table, onEnter }: WelcomeViewProps) {
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-chili-500/20 bg-chili-50 px-3 py-1.5 text-xs font-bold text-chili-600">
               <Sparkles size={13} /> {t('welcome.badge')}
             </div>
-            <h1 className="text-3xl font-extrabold leading-tight text-charcoal-900 sm:text-4xl">
+            <h1 className="text-balance text-3xl font-extrabold leading-tight text-charcoal-900 sm:text-4xl">
               {t('welcome.title')}
             </h1>
             <p className="mt-3 flex items-center justify-center gap-1.5 text-base font-semibold text-charcoal-500">
               <MapPin size={16} className="text-chili-500" />
               {t('welcome.you_at')} {tableLabel}
             </p>
+            <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-charcoal-500">{t('welcome.demo_note')}</p>
           </div>
 
           {/* 进入点餐按钮 */}

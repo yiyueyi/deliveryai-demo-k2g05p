@@ -27,7 +27,18 @@ const localeForLanguage = (lang: string) => (lang === 'en' ? 'en-US' : 'zh-CN')
 export function orderReducer(state: AppState, action: AppAction): AppState {
   switch (action.type) {
     case 'BIND_TABLE':
-      return { ...state, table: action.table, view: 'welcome', lastMessage: i18next.t('message.bind_table', { table: action.table }) }
+      // 购物车与订单归属于当前演示桌台，切换桌台时清空上一桌的待提交与已提交数据。
+      return {
+        ...state,
+        table: action.table,
+        view: 'welcome',
+        cart: [],
+        orderItems: [],
+        orderStage: 'submitted',
+        services: [],
+        paid: false,
+        lastMessage: i18next.t('message.bind_table', { table: action.table }),
+      }
     case 'SET_VIEW':
       return { ...state, view: action.view }
     case 'ADD_CART': {
