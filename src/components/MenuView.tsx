@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AlertTriangle, Check, Flame, Plus, Search, Sparkles, Users } from 'lucide-react'
+import { AlertTriangle, Check, Flame, Plus, Search, Sparkles, Users, X } from 'lucide-react'
 import { categories, products } from '@/data/menu'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
@@ -41,13 +41,16 @@ export function MenuView({ diners, soldOut, onAdd }: MenuViewProps) {
     setShowRiskWarning(false)
   }
 
-  const visible = useMemo(() => products.filter((product) => {
-    const matchCategory = category === 'menu.cat.recommend' || product.category === category
-    const productName = t(product.name)
-    const productDesc = t(product.description)
-    const matchSearch = productName.includes(search) || productDesc.includes(search)
-    return matchCategory && matchSearch
-  }), [category, search, t])
+  // 有搜索关键词时跨分类搜索，便于快速定位锅底、菜品或饮品。
+  const visible = useMemo(() => {
+    const keyword = search.trim().toLowerCase()
+    return products.filter((product) => {
+      const matchCategory = keyword ? true : (category === 'menu.cat.recommend' || product.category === category)
+      if (!matchCategory) return false
+      if (!keyword) return true
+      return [t(product.name), t(product.description)].some((text) => text.toLowerCase().includes(keyword))
+    })
+  }, [category, search, t])
 
   const openSpec = (product: Product) => {
     setSelected(product)
@@ -56,8 +59,14 @@ export function MenuView({ diners, soldOut, onAdd }: MenuViewProps) {
     setSpicy(product.options?.spicy?.[0] || '')
   }
 
+  const missingSpec = Boolean(
+    (selected?.options?.portion && !portion) ||
+    (selected?.options?.flavor && !flavor) ||
+    (selected?.options?.spicy && !spicy),
+  )
+
   const addSelected = () => {
-    if (!selected) return
+    if (!selected || missingSpec) return
     const portionFactor = portion === 'menu.option.half' ? 0.58 : 1
     const specParts = [portion, flavor, spicy].filter(Boolean).map((key) => t(key))
     if (spicy === 'menu.option.super_spicy') {
@@ -79,39 +88,55 @@ export function MenuView({ diners, soldOut, onAdd }: MenuViewProps) {
       </div>
 
       <div className="sticky top-24 z-20 -mx-4 mt-5 bg-rice-100/95 px-4 pb-3 backdrop-blur lg:mx-0 lg:px-0">
-        <div className="relative"><Search className="absolute left-4 top-1/2 -translate-y-1/2 text-charcoal-500" size={18} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t('menu.search_placeholder')} className="h-12 w-full rounded-2xl border border-charcoal-900/5 bg-white pl-11 pr-4 text-sm shadow-sm outline-none transition focus:border-chili-500/30 focus:ring-4 focus:ring-chili-50" /></div>
+        <div className="relative">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-charcoal-500" size={18} />
+          <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t('menu.search_placeholder')} aria-label={t('menu.search_placeholder')} className="h-12 w-full rounded-2xl border border-charcoal-900/5 bg-white pl-11 pr-12 text-sm shadow-sm outline-none transition focus:border-chili-500/30 focus:ring-4 focus:ring-chili-50" />
+          {search && (
+            <button type="button" onClick={() => setSearch('')} aria-label={t('menu.clear_search')} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-rice-100 p-1.5 text-charcoal-500 transition hover:text-chili-500">
+              <X size={15} />
+            </button>
+          )}
+        </div>
         <div className="scrollbar-none mt-3 flex gap-2 overflow-x-auto pb-1">
-          {categories.map((item) => <button key={item} onClick={() => setCategory(item)} className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-bold transition ${category === item ? 'bg-chili-500 text-white shadow-md' : 'bg-white text-charcoal-500 hover:text-chili-500'}`}>{t(item)}</button>)}
+          {categories.map((item) => <button key={item} onClick={() => setCategory(item)} aria-pressed={category === item} className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-bold transition ${category === item ? 'bg-chili-500 text-white shadow-md' : 'bg-white text-charcoal-500 hover:text-chili-500'}`}>{t(item)}</button>)}
         </div>
       </div>
 
-      <div className="mt-3 grid gap-4 sm:grid-cols-2">
-        {visible.map((product, index) => {
-          const unavailable = soldOut.includes(product.id)
-          return (
-            <article key={product.id} className="group animate-rise overflow-hidden rounded-3xl border border-charcoal-900/5 bg-white shadow-card transition hover:-translate-y-1" style={{ animationDelay: `${index * 40}ms` }}>
-              <div className="relative h-40 overflow-hidden">
-                <img src={product.image} alt={t(product.name)} className={`h-full w-full object-cover transition duration-500 group-hover:scale-105 ${unavailable ? 'grayscale' : ''}`} />
-                <div className="absolute inset-0 bg-gradient-to-t from-charcoal-900/45 to-transparent" />
-                {product.badge && <span className="absolute left-3 top-3 rounded-full bg-amber-400 px-3 py-1 text-xs font-extrabold text-charcoal-900">{t(product.badge)}</span>}
-                {unavailable && <span className="absolute inset-0 flex items-center justify-center bg-white/55 text-lg font-extrabold text-charcoal-900 backdrop-blur-sm">{t('menu.sold_out')}</span>}
-                {product.orderedCount && <span className="absolute bottom-3 left-3 flex items-center gap-1 rounded-full bg-white/90 px-2 py-1 text-xs font-bold text-chili-600"><Check size={13} />{t('menu.ordered_table', { count: product.orderedCount })}</span>}
-              </div>
-              <div className="p-4"><div className="flex items-start justify-between gap-3"><div><h3 className="font-extrabold text-charcoal-900">{t(product.name)}</h3><p className="mt-1 line-clamp-1 text-xs text-charcoal-500">{t(product.description)}</p></div><Button size="icon" disabled={unavailable} onClick={() => openSpec(product)} className="h-10 w-10 shrink-0 rounded-full"><Plus size={18} /></Button></div><p className="mt-4 text-xl font-extrabold text-chili-500">{money(product.price)} <small className="text-xs font-medium text-charcoal-500">{t('menu.from')}</small></p></div>
-            </article>
-          )
-        })}
-      </div>
+      {visible.length === 0 ? (
+        <div className="mt-3 rounded-3xl border border-dashed border-charcoal-900/10 bg-white/70 p-8 text-center shadow-sm">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-rice-100 text-chili-500"><Search size={24} /></span>
+          <h3 className="mt-4 font-extrabold text-charcoal-900">{t('menu.no_results_title')}</h3>
+          <p className="mt-2 text-sm text-charcoal-500">{t('menu.no_results_desc')}</p>
+        </div>
+      ) : (
+        <div className="mt-3 grid gap-4 sm:grid-cols-2">
+          {visible.map((product, index) => {
+            const unavailable = soldOut.includes(product.id)
+            return (
+              <article key={product.id} className="group animate-rise overflow-hidden rounded-3xl border border-charcoal-900/5 bg-white shadow-card transition hover:-translate-y-1" style={{ animationDelay: `${index * 40}ms` }}>
+                <div className="relative h-40 overflow-hidden">
+                  <img src={product.image} alt={t(product.name)} className={`h-full w-full object-cover transition duration-500 group-hover:scale-105 ${unavailable ? 'grayscale' : ''}`} />
+                  <div className="absolute inset-0 bg-gradient-to-t from-charcoal-900/45 to-transparent" />
+                  {product.badge && <span className="absolute left-3 top-3 rounded-full bg-amber-400 px-3 py-1 text-xs font-extrabold text-charcoal-900">{t(product.badge)}</span>}
+                  {unavailable && <span className="absolute inset-0 flex items-center justify-center bg-white/55 text-lg font-extrabold text-charcoal-900 backdrop-blur-sm">{t('menu.sold_out')}</span>}
+                  {product.orderedCount && <span className="absolute bottom-3 left-3 flex items-center gap-1 rounded-full bg-white/90 px-2 py-1 text-xs font-bold text-chili-600"><Check size={13} />{t('menu.ordered_table', { count: product.orderedCount })}</span>}
+                </div>
+                <div className="p-4"><div className="flex items-start justify-between gap-3"><div><h3 className="font-extrabold text-charcoal-900">{t(product.name)}</h3><p className="mt-1 line-clamp-1 text-xs text-charcoal-500">{t(product.description)}</p></div><Button size="icon" disabled={unavailable} onClick={() => openSpec(product)} aria-label={t('menu.open_spec', { name: t(product.name) })} className="h-10 w-10 shrink-0 rounded-full"><Plus size={18} /></Button></div><p className="mt-4 text-xl font-extrabold text-chili-500">{money(product.price)} <small className="text-xs font-medium text-charcoal-500">· {t('menu.from')}</small></p></div>
+              </article>
+            )
+          })}
+        </div>
+      )}
 
       <Dialog open={!!selected} onOpenChange={(open) => { if (!open) { setSelected(null); setShowRiskWarning(false) } }}>
         <DialogContent title={selected ? t(selected.name) : ''}>
           {selected && <>
-            <div className="mt-4 flex gap-4 rounded-2xl bg-white p-3"><img src={selected.image} alt={t(selected.name)} className="h-24 w-24 rounded-xl object-cover" /><div><p className="text-sm leading-6 text-charcoal-500">{t(selected.description)}</p><p className="mt-2 text-xl font-extrabold text-chili-500">{money(selected.price)} <small className="text-xs font-medium text-charcoal-500">{t('menu.from')}</small></p></div></div>
+            <div className="mt-4 flex gap-4 rounded-2xl bg-white p-3"><img src={selected.image} alt={t(selected.name)} className="h-24 w-24 rounded-xl object-cover" /><div><p className="text-sm leading-6 text-charcoal-500">{t(selected.description)}</p><p className="mt-2 text-xl font-extrabold text-chili-500">{money(selected.price)} <small className="text-xs font-medium text-charcoal-500">· {t('menu.from')}</small></p></div></div>
             {selected.options?.portion && <OptionRow label={t('menu.select_portion')} options={selected.options.portion} value={portion} onChange={setPortion} t={t} />}
             {selected.options?.flavor && <OptionRow label={t('menu.select_flavor')} options={selected.options.flavor} value={flavor} onChange={setFlavor} t={t} />}
             {selected.options?.spicy && <OptionRow label={t('menu.select_spicy')} icon={<Flame size={15} className="text-chili-500" />} options={selected.options.spicy} value={spicy} onChange={handleSpicyChange} t={t} />}
             <div className="mt-5"><p className="mb-3 flex items-center gap-2 text-sm font-bold text-charcoal-900"><Users size={16} />{t('menu.who_ordered')}</p><div className="flex gap-2">{diners.map((name) => <button key={name} onClick={() => setDiner(name)} className={`rounded-full px-4 py-2 text-sm font-bold ${diner === name ? 'bg-amber-400 text-charcoal-900' : 'bg-white text-charcoal-500'}`}>{name}</button>)}</div></div>
-            <Button onClick={addSelected} className="mt-6 w-full"><Plus size={17} />{t('menu.add_to_cart')}</Button>
+            <Button onClick={addSelected} disabled={missingSpec} className="mt-6 w-full"><Plus size={17} />{t('menu.add_to_cart')}</Button>
           </>}
         </DialogContent>
       </Dialog>

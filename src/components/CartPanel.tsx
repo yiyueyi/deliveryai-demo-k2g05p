@@ -5,13 +5,14 @@ import { money } from '@/lib/utils'
 import type { CartItem } from '@/types'
 
 interface CartPanelProps {
+  table: string
   items: CartItem[]
   compact?: boolean
   onQuantity: (uid: string, delta: number) => void
   onSubmit: () => void
 }
 
-export function CartPanel({ items, compact, onQuantity, onSubmit }: CartPanelProps) {
+export function CartPanel({ table, items, compact, onQuantity, onSubmit }: CartPanelProps) {
   const { t } = useTranslation()
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0)
   const people = [...new Set(items.map((item) => item.orderedBy))]
@@ -28,16 +29,19 @@ export function CartPanel({ items, compact, onQuantity, onSubmit }: CartPanelPro
 
   return (
     <section className={`rounded-3xl border border-charcoal-900/5 bg-white shadow-card ${compact ? 'p-4' : 'p-5'}`}>
-      <div className="flex items-center justify-between">
-        <div><h3 className="text-lg font-extrabold text-charcoal-900">{t('cart.title')}</h3><p className="mt-1 text-xs text-charcoal-500">{t('cart.item_count', { count: items.reduce((sum, item) => sum + item.quantity, 0) })}</p></div>
-        <span className="flex items-center gap-1 rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-charcoal-700"><Users size={13} />{t('cart.people', { count: people.length })}</span>
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <h3 className="text-lg font-extrabold text-charcoal-900">{t('cart.title')}</h3>
+          <p className="mt-1 text-xs text-charcoal-500">{t('cart.table_badge', { table })} · {t('cart.item_count', { count: items.reduce((sum, item) => sum + item.quantity, 0) })}</p>
+        </div>
+        <span className="flex shrink-0 items-center gap-1 rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-charcoal-700"><Users size={13} />{t('cart.people', { count: people.length })}</span>
       </div>
       <div className="mt-5 space-y-4">
         {items.map((item) => (
           <div key={item.uid} className="group flex gap-3 border-b border-charcoal-900/5 pb-4 last:border-0">
-            <img src={item.image} alt={item.name} className="h-16 w-16 rounded-xl object-cover" />
+            <img src={item.image} alt={item.name} className="h-16 w-16 shrink-0 rounded-xl object-cover" />
             <div className="min-w-0 flex-1">
-              <div className="flex justify-between gap-2"><p className="truncate font-bold text-charcoal-900">{item.name}</p><strong className="text-sm text-chili-500">{money(item.price * item.quantity)}</strong></div>
+              <div className="flex justify-between gap-2"><p className="truncate font-bold text-charcoal-900">{item.name}</p><strong className="shrink-0 text-sm text-chili-500">{money(item.price * item.quantity)}</strong></div>
               <p className="mt-1 truncate text-xs text-charcoal-500">{item.spec}</p>
               <div className="mt-2 flex items-center justify-between">
                 <span className="flex items-center gap-1 text-xs font-semibold text-charcoal-500"><span className="h-5 w-5 rounded-full bg-amber-100 text-center leading-5 text-amber-500">{item.orderedBy.slice(0, 1)}</span>{t('cart.ordered_by', { name: item.orderedBy })}</span>
@@ -56,7 +60,7 @@ export function CartPanel({ items, compact, onQuantity, onSubmit }: CartPanelPro
         <div className="mt-2 flex justify-between font-extrabold text-charcoal-900"><span>{t('cart.estimated')}</span><span className="text-xl text-chili-500">{money(subtotal)}</span></div>
       </div>
       <Button onClick={onSubmit} className="mt-4 w-full"><Check size={17} />{compact ? t('cart.submit_new') : t('cart.submit')}</Button>
-      <p className="mt-3 text-center text-xs text-charcoal-500">{t('cart.submit_hint')}</p>
+      <p className="mt-3 text-center text-xs leading-5 text-charcoal-500">{t('cart.submit_hint')}</p>
     </section>
   )
 }

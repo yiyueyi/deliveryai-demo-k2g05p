@@ -24,7 +24,7 @@ export function HomeView({ onBind }: HomeViewProps) {
             <Sparkles size={14} /> {t('common.concept_badge')}
           </div>
           <p className="mb-3 text-sm font-bold tracking-widest text-chili-500">{t('common.concept_en')}</p>
-          <h1 className="max-w-xl text-4xl font-extrabold leading-tight text-charcoal-900 sm:text-5xl lg:text-6xl">
+          <h1 className="max-w-xl text-[2rem] font-extrabold leading-tight text-charcoal-900 sm:text-5xl lg:text-6xl">
             {t('bind.title_l1')}<br /><span className="text-chili-500">{t('bind.title_l2')}</span>
           </h1>
           <p className="mt-5 max-w-lg text-base leading-7 text-charcoal-500">{t('bind.desc')}</p>
@@ -40,7 +40,7 @@ export function HomeView({ onBind }: HomeViewProps) {
             <img src={hotpot} alt={t('bind.img_alt')} className="h-full w-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-charcoal-900/70 to-transparent" />
             <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between text-white">
-              <div><p className="text-xs opacity-80">{t('common.simulated_store')}</p><h2 className="text-xl font-bold">{t('common.store_name')}</h2></div>
+              <div><p className="text-xs opacity-90">{t('common.simulated_store')}</p><h2 className="text-xl font-bold">{t('common.store_name')}</h2></div>
               <span className="rounded-full bg-white/20 px-3 py-1 text-xs backdrop-blur">{t('common.open')}</span>
             </div>
           </div>
@@ -59,6 +59,7 @@ export function HomeView({ onBind }: HomeViewProps) {
             ))}
           </div>
           <Button onClick={() => onBind('A08')} className="mt-4 w-full"><MapPin size={17} />{t('bind.quick_enter')}</Button>
+          <p className="mt-3 text-center text-xs leading-5 text-charcoal-500">{t('bind.disclaimer')}</p>
         </section>
       </div>
     </main>
